@@ -247,7 +247,7 @@ class PackGenerator(CustomContent):
 
     def migrate_sound_categories(self, output_dir):
         return {"success": True, "migrated_count": 0,
-                "message": "Run /cmusic generate to rebuild streamed stereo/positional audio for 26.60. Source uploads are retained."}
+                "message": "Run /cmusic generate to rebuild streamed stereo/positional audio for 26.70. Source uploads are retained."}
 
 
 def main():

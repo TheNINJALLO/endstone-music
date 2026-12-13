@@ -158,7 +158,7 @@ class MusicRuntime:
         if action == "status":
             sender.send_message(f"Music {self.version}: {self.audio_adapter.identity}; adapter supported={self.audio_adapter.supported}")
             sender.send_message(f"Tracks={len(self.library.tracks)}, discs/albums={len(self.library.discs)}, inserted discs={len(self.jukebox_controller.entries)}")
-            sender.send_message(f"26.60 playback packets adapted={self.audio_adapter.rewritten_packets}, rejected layouts={self.audio_adapter.rejected_packets}")
+            sender.send_message(f"26.70 playback packets adapted={self.audio_adapter.rewritten_packets}, rejected layouts={self.audio_adapter.rejected_packets}")
             session = self.music.session
             sender.send_message(f"Global playlist: {session['name']} (track {session['index'] + 1})" if session else "Global playlist: stopped")
             return True
@@ -231,7 +231,7 @@ class MusicRuntime:
                     return
                 self._click_times[key] = now
                 if not self.audio_adapter.supported and not managed:
-                    player.send_message("§cThis music adapter requires BDS 26.60 / Endstone 0.11.15. See /cmusic status.")
+                    player.send_message("§cThis music adapter requires BDS 26.70 / Endstone 0.11.17. See /cmusic status.")
                     return
                 self.jukebox_controller.handle_interact(player, event.block)
                 self.playback.tick()

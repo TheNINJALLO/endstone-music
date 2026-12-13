@@ -1,4 +1,4 @@
-"""Regression tests for the 26.60 adapter, playlist engine, and disc storage."""
+"""Regression tests for the 26.70 adapter, playlist engine, and disc storage."""
 
 import copy
 import heapq
@@ -31,13 +31,15 @@ def varuint(value):
     return bytes(data + bytes([value]))
 
 
-def sound_payload(sound="custom.first", volume=1, pitch=1, handle=None, offset=None):
+def sound_payload(sound="custom.first", volume=1, pitch=1, handle=None, offset=None, delay=None, attached=None):
     name = sound.encode()
     # Signed X/Z and unsigned Y are preserved, not reinterpreted, by the adapter.
     return (varuint(len(name)) + name + varuint(3) + varuint(64) + varuint(9)
             + struct.pack("<ff", volume, pitch) + varuint(0) + b"\x00"
             + (b"\x00" if handle is None else b"\x01" + struct.pack("<Q", handle))
-            + (b"\x00" if offset is None else b"\x01" + struct.pack("<f", offset)))
+            + (b"\x00" if offset is None else b"\x01" + struct.pack("<f", offset))
+            + (b"\x00" if delay is None else b"\x01" + struct.pack("<f", delay))
+            + (b"\x00" if attached is None else b"\x01" + varuint(attached)))
 
 
 class FakeLocation:
@@ -89,7 +91,7 @@ class FakePlayer:
 
 
 def fake_server(*players):
-    return types.SimpleNamespace(minecraft_version="26.60", protocol_version=2225, version="0.11.15",
+    return types.SimpleNamespace(minecraft_version="26.70", protocol_version=2259, version="0.11.17",
                                  online_players=list(players), get_player=lambda name: next((p for p in players if p.name == name), None))
 
 
@@ -113,12 +115,12 @@ class AdapterTests(unittest.TestCase):
 
     def test_new_runtime_supports_scoped_playback_and_rejects_unreviewed_pairs(self):
         server = fake_server(self.player)
-        server.minecraft_version, server.version = "26.65", "0.11.16"
+        server.minecraft_version, server.version = "26.70", "0.11.17"
         adapter = SoundAdapter(server, Mock())
         adapter.play(self.player, self.player.location, "custom.first", position_seconds=3.5)
         event = types.SimpleNamespace(packet_id=86, player=self.player, payload=sound_payload())
         adapter.on_packet_send(event)
-        self.assertEqual(struct.unpack("<f", event.payload[-4:])[0], 3.5)
+        self.assertEqual(struct.unpack("<f", event.payload[-6:-2])[0], 3.5)
         self.assertEqual(adapter.rewritten_packets, 1)
         for minecraft, endstone in (("26.65", "0.11.15"), ("26.60", "0.11.16"), ("26.65", "0.11.17")):
             server.minecraft_version, server.version = minecraft, endstone
@@ -128,9 +130,24 @@ class AdapterTests(unittest.TestCase):
         data = sound_payload(handle=0x123456789ABCDEF0, offset=1)
         result = adapt_sound_payload(data, position_seconds=12.5, bypass_range=True)
         self.assertIn(struct.pack("<Q", 0x123456789ABCDEF0), result)
-        self.assertEqual(struct.unpack("<f", result[-4:])[0], 12.5)
-        self.assertEqual(result[-14], 1)  # Bypass flag precedes optional handle flag.
+        self.assertEqual(struct.unpack("<f", result[-6:-2])[0], 12.5)
+        self.assertEqual(result[-16], 1)  # Bypass flag precedes optional handle flag.
         self.assertEqual(inspect_sound_payload(result)[0], "custom.first")
+
+    def test_2670_bds_golden_preserves_delay_attachment_and_handle(self):
+        # EndstoneMC/bedrock-protocol 96f1e234, BDS 1.26.70.3 PlaySound golden.
+        data = bytes.fromhex("096e6f74652e686172701020300000003f0000c03f0601012a000000000000000100002040010000803e014d")
+        result = adapt_sound_payload(data, position_seconds=12.5, bypass_range=False)
+        self.assertEqual(inspect_sound_payload(result)[:3], ("note.harp", 0.5, 1.5))
+        self.assertEqual(result[-7:], data[-7:])
+        self.assertIn(struct.pack("<Q", 42), result)
+        self.assertEqual(struct.unpack("<f", result[-11:-7])[0], 12.5)
+
+    def test_missing_delay_or_attachment_bytes_are_rejected(self):
+        data = sound_payload(delay=0.25, attached=(1 << 63) + 3)
+        for count in range(1, 15):
+            with self.assertRaises(SoundPayloadError):
+                inspect_sound_payload(data[:-count])
 
     def test_only_owned_matching_playback_packets_are_modified(self):
         self.adapter.play(self.player, self.player.location, "custom.first", position_seconds=7.25, bypass_range=True)
@@ -140,7 +157,7 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(unrelated.payload, before)
         event = types.SimpleNamespace(packet_id=86, player=self.player, payload=sound_payload())
         self.adapter.on_packet_send(event)
-        self.assertEqual(struct.unpack("<f", event.payload[-4:])[0], 7.25)
+        self.assertEqual(struct.unpack("<f", event.payload[-6:-2])[0], 7.25)
         self.assertEqual(self.adapter.rewritten_packets, 1)
         again = types.SimpleNamespace(packet_id=86, player=self.player, payload=sound_payload())
         before = again.payload
@@ -645,8 +662,8 @@ class EndstoneContractTests(unittest.TestCase):
         attributes = dict(EndstoneMusicPlugin.__dict__)
         description = PluginDescription(name="music", version=attributes.pop("version"),
                                         commands=_build_commands(copy.deepcopy(attributes.pop("commands"))),
-                                        permissions=_build_permissions(copy.deepcopy(attributes.pop("permissions"))), **attributes)
-        self.assertEqual(description.version, "0.2.3")
+                                        permissions=_build_permissions(copy.deepcopy(attributes.pop("permissions")), attributes.get("default_permission")), **attributes)
+        self.assertEqual(description.version, "0.2.4")
         handlers = []
         for name in dir(EndstoneMusicPlugin):
             method = getattr(EndstoneMusicPlugin, name)
