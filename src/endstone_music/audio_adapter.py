@@ -127,17 +127,16 @@ class SoundAdapter:
         self.rejected_packets = 0
         version = str(server.minecraft_version)
         endstone_version = str(server.version)
-        runtime = re.search(r"(?:^|\D)(?:1\.)?(26\.70)(?:\D|$)", version)
-        sdk = re.search(r"(?:^|\D)(0\.11\.17)(?:\D|$)", endstone_version)
         self.supported = (
-            int(server.protocol_version) == PROTOCOL
-            and runtime is not None and sdk is not None
+            server.protocol_version == PROTOCOL
+            and version in {"26.71", "1.26.71", "1.26.71.1"}
+            and endstone_version == "0.11.19"
         )
         self.identity = f"BDS {version}, protocol {server.protocol_version}, Endstone {endstone_version}"
 
     def require_supported(self):
         if not self.supported:
-            raise RuntimeError(f"Music adapter requires BDS 1.26.70.3 / Endstone 0.11.17, protocol 2259; found {self.identity}")
+            raise RuntimeError(f"Music adapter requires BDS 1.26.71.1 / Endstone 0.11.19, protocol 2259; found {self.identity}")
 
     def play(self, player, location, sound, volume=1.0, pitch=1.0, *, position_seconds=0.0, bypass_range=False):
         self.require_supported()

@@ -1,4 +1,4 @@
-"""Regression tests for the 26.70 adapter, playlist engine, and disc storage."""
+"""Regression tests for the 26.71 adapter, playlist engine, and disc storage."""
 
 import copy
 import heapq
@@ -91,7 +91,7 @@ class FakePlayer:
 
 
 def fake_server(*players):
-    return types.SimpleNamespace(minecraft_version="26.70", protocol_version=2259, version="0.11.17",
+    return types.SimpleNamespace(minecraft_version="26.71", protocol_version=2259, version="0.11.19",
                                  online_players=list(players), get_player=lambda name: next((p for p in players if p.name == name), None))
 
 
@@ -115,15 +115,25 @@ class AdapterTests(unittest.TestCase):
 
     def test_new_runtime_supports_scoped_playback_and_rejects_unreviewed_pairs(self):
         server = fake_server(self.player)
-        server.minecraft_version, server.version = "26.70", "0.11.17"
+        server.minecraft_version, server.version = "26.71", "0.11.19"
         adapter = SoundAdapter(server, Mock())
         adapter.play(self.player, self.player.location, "custom.first", position_seconds=3.5)
         event = types.SimpleNamespace(packet_id=86, player=self.player, payload=sound_payload())
         adapter.on_packet_send(event)
         self.assertEqual(struct.unpack("<f", event.payload[-6:-2])[0], 3.5)
         self.assertEqual(adapter.rewritten_packets, 1)
-        for minecraft, endstone in (("26.65", "0.11.15"), ("26.60", "0.11.16"), ("26.65", "0.11.17")):
+        for minecraft, endstone in (("26.65", "0.11.15"), ("26.60", "0.11.16"), ("26.65", "0.11.17"),
+                                    ("26.70", "0.11.19"), ("26.71", "0.11.18"), ("26.71", "0.11.190"),
+                                    ("26.71-preview", "0.11.19"), ("1.26.71.10", "0.11.19")):
             server.minecraft_version, server.version = minecraft, endstone
+            self.assertFalse(SoundAdapter(server, Mock()).supported)
+
+    def test_reviewed_server_names_require_protocol_2259(self):
+        for version in ("26.71", "1.26.71", "1.26.71.1"):
+            server = fake_server(self.player)
+            server.minecraft_version = version
+            self.assertTrue(SoundAdapter(server, Mock()).supported)
+            server.protocol_version = 2225
             self.assertFalse(SoundAdapter(server, Mock()).supported)
 
     def test_optional_handle_is_preserved_when_seeking(self):
@@ -663,7 +673,7 @@ class EndstoneContractTests(unittest.TestCase):
         description = PluginDescription(name="music", version=attributes.pop("version"),
                                         commands=_build_commands(copy.deepcopy(attributes.pop("commands"))),
                                         permissions=_build_permissions(copy.deepcopy(attributes.pop("permissions")), attributes.get("default_permission")), **attributes)
-        self.assertEqual(description.version, "0.2.4")
+        self.assertEqual(description.version, "0.2.5")
         handlers = []
         for name in dir(EndstoneMusicPlugin):
             method = getattr(EndstoneMusicPlugin, name)

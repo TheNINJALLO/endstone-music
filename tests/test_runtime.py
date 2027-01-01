@@ -72,7 +72,7 @@ class RuntimeTests(unittest.TestCase):
         self.plugin.test_folder.mkdir(parents=True)
         self.plugin.test_logger = types.SimpleNamespace(info=Mock(), warning=Mock(), error=Mock())
         self.server = types.SimpleNamespace(
-            minecraft_version="26.70", protocol_version=2259, version="0.11.17",
+            minecraft_version="26.71", protocol_version=2259, version="0.11.19",
             scheduler=self.scheduler, online_players=[self.player],
             command_sender=types.SimpleNamespace(send_message=Mock(), has_permission=lambda permission: True), plugin_manager=Mock(),
             level=types.SimpleNamespace(dimensions=[]),

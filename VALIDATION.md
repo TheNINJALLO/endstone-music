@@ -1,3 +1,11 @@
+# Music 0.2.5 / Endstone 0.11.19
+
+The Linux and Windows BDS archives and executables match the hashes in the [1.26.71.1 profile](compatibility/bds-1.26.71.1.json). Tests check runtime selection, reject 26.70 on the same protocol and verify preservation of optional fields. See the [release workflow](https://github.com/TheNINJALLO/endstone-music/actions/workflows/wheel-release.yml) for Linux results. Client playback and pack delivery still require a connected server test.
+
+On a disposable Windows server, Music 0.2.5 loaded alongside InventoryUI 2.0.12 and Backpacks 1.0.98. The `/cmusic status` command reported BDS 26.71, protocol 2259, Endstone 0.11.19 and an enabled adapter. Shutdown completed with exit code zero. No player was connected.
+
+Earlier results below apply to the versions listed.
+
 # Music 0.2.3 / Endstone 0.11.16 validation
 
 Date: 2026-11-16. The current SDK contract and playback suites ran against native Endstone 0.11.16 bindings: 110 checks, with 108 passing and two Windows symlink checks skipped. A new runtime-pair test verifies scoped playback on Bedrock 26.65 and rejects unreviewed SDK/runtime combinations. Both official BDS 1.26.65.1 archives and executable hashes were verified. Real client audio remains unqualified. Earlier release validation follows unchanged.

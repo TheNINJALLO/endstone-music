@@ -1,3 +1,7 @@
+# 0.2.5
+
+Enable the playback adapter for Endstone 0.11.19 and BDS 1.26.71.1. Check protocol 2259 and the exact runtime combination before rewriting packets.
+
 # 0.2.3
 
 - Support Endstone 0.11.16 / BDS 1.26.65.1 with the unchanged protocol-2225 sound layout. Retain the explicitly reviewed legacy runtime pair and reject unreviewed combinations.

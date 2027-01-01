@@ -1,4 +1,4 @@
-> Compatibility build **0.2.4** targets **Endstone 0.11.17 / BDS 1.26.70.3**, protocol **2259**. Use the matching **BlockData 0.6.11**, **Enchantment 1.1.9** and **WorldChunks 0.3.6** bundles where applicable. API level remains **0.11**. Preserve configuration and player data; historical validation below refers to its original builds.
+> Music **0.2.5** requires **Endstone 0.11.19 / BDS 1.26.71.1** with protocol **2259** for playback. Keep existing data and packs when replacing the wheel.
 
 <!-- endstone-professional-header:start -->
 <p align="center">
@@ -11,9 +11,9 @@
 </p>
 
 <p align="center">
-  <img alt="Endstone 0.11.17" src="https://img.shields.io/badge/Endstone-0.11.17-52b7a8?style=flat-square">
+  <img alt="Endstone 0.11.19" src="https://img.shields.io/badge/Endstone-0.11.19-52b7a8?style=flat-square">
   <img alt="API 0.11" src="https://img.shields.io/badge/API-0.11-63b8ff?style=flat-square">
-  <img alt="BDS 1.26.65.1" src="https://img.shields.io/badge/BDS-1.26.65.1-8b7dff?style=flat-square">
+  <img alt="BDS 1.26.71.1" src="https://img.shields.io/badge/BDS-1.26.71.1-8b7dff?style=flat-square">
   <img alt="Python >=3.11" src="https://img.shields.io/badge/Python-%3E=3.11-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white">
 </p>
 
@@ -31,7 +31,7 @@
 
 ## Overview
 
-Music **0.2.3** includes single-track and album discs, configurable jukeboxes, operator global playlists and generated audio/resource packs, with automatic setup of conversion tools.
+Music **0.2.5** includes single-track and album discs, configurable jukeboxes, operator global playlists and generated audio/resource packs, with automatic setup of conversion tools.
 
 **Follow Player is on by default:** once a nearby listener hears a disc, the remaining track or album stays with them as they move away. The initial radius controls admission; it does not send that album to unrelated distant players. Global playlists intentionally play to everyone.
 
@@ -41,7 +41,7 @@ Music **0.2.3** includes single-track and album discs, configurable jukeboxes, o
 - Set per-block presets for radius, volume, pitch and optional positional fading.
 - Edit ordered global playlists and use generated custom playlist items/jukebox blocks.
 - Convert OGG, MP3 and WAV uploads into streamed stereo and mono assets in a background worker.
-- Keep one plugin-owned voice per listener and use the scoped protocol-2225 adapter for current-position playback.
+- Keep one plugin-owned voice per listener and use the scoped protocol-2259 adapter for current-position playback.
 - Retain uploads, existing pack identities and unrelated pack entries during generation.
 
 ## How to use
@@ -83,20 +83,20 @@ The [full command reference](HOW-TO-USE.md#command-reference) includes playlist 
 
 | Component | Target |
 |---|---|
-| Plugin | `0.2.3` |
-| Endstone / API | `0.11.16` / `0.11` |
-| BDS / runtime / protocol | `1.26.65.1` / `26.65` / `2225` |
+| Plugin | `0.2.5` |
+| Endstone / API | `0.11.19` / `0.11` |
+| BDS / runtime / protocol | `1.26.71.1` / `26.71` / `2259` |
 | Server platform | Linux x86-64 |
 | Python | `>=3.11` |
 | Audio tools | Existing `ffmpeg`/`ffprobe` on PATH, or automatic download on Linux/Windows x86-64 |
 
 Playback is gated to the reviewed runtime combination. Unsupported runtimes keep administration and stored-disc recovery available, but disable new playback. Missing converter executables are downloaded from a pinned [ffmpeg-static release](https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1), verified with SHA-256 and cached under `plugins/music/tools/`. Startup and playback do not trigger downloads; cached tools work offline. No pip command, administrator access or PATH changes are needed.
 
-The current Windows validation ran **109 automated tests: 107 passed and two symlink checks were skipped**. A separate real conversion installed both tools with an empty PATH, produced stereo/mono Vorbis audio and reused the cache offline. The previous 0.2.1 release passed 97 tests in Linux CI. Live server integration and audible Bedrock-client playback remain unverified; see the [validation record](VALIDATION.md) and [acceptance checklist](docs/ACCEPTANCE.md).
+The [validation record](VALIDATION.md) describes automated coverage. Check playback and resource pack delivery with the [acceptance checklist](docs/ACCEPTANCE.md).
 
 ## Install
 
-Download `endstone_music-0.2.3-py3-none-any.whl` from [Music v0.2.3](https://github.com/TheNINJALLO/endstone-music/releases/tag/v0.2.3). To build the wheel from this source:
+Download `endstone_music-0.2.5-py3-none-any.whl` from [Music v0.2.5](https://github.com/TheNINJALLO/endstone-music/releases/tag/v0.2.5). To build the wheel from this source:
 
 ```bash
 python -m pip install build
@@ -119,7 +119,7 @@ Custom inserted discs use plugin storage rather than the vanilla record slot; ho
 - [Install and rollback](INSTALL.md)
 - [Native API and protocol adapter](docs/ABI_ADAPTER.md)
 - [Validation record](VALIDATION.md) and [server/client acceptance](docs/ACCEPTANCE.md)
-- [Exact BDS identities](compatibility/bds-1.26.65.1.json)
+- [Exact BDS identities](compatibility/bds-1.26.71.1.json)
 
-After installing the project and audio tools, run `python run_tests.py`. The [release workflow](.github/workflows/wheel-release.yml) reruns the suites on Linux, builds the wheel/setup bundle and uploads artifacts. A new package version on `main`, or a matching `v*` tag, publishes its release; branch builds leave existing releases unchanged.
+After installing the project and audio tools, run `python run_tests.py`. The [release workflow](.github/workflows/wheel-release.yml) reruns the suites on Linux, builds the wheel/setup bundle and uploads artifacts. A new package version on `main` publishes its release after verification.
 <!-- endstone-professional-header:end -->

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "bds_package": "1.26.71.1",
+  "runtime_version": "26.71",
+  "protocol": 2259,
+  "endstone_version": "0.11.19",
+  "api_version": "0.11",
+  "adapter": "endstone-public-player-sound-v1",
+  "private_memory_hooks": false,
+  "source_commit": "25983c3ab0504aff5f6eaa0b08b3b50693db3c28",
+  "platforms": {
+    "windows": {
+      "url": "https://www.minecraft.net/bedrockdedicatedserver/bin-win/bedrock-server-1.26.71.1.zip",
+      "archive_sha256": "eb4e3845b3d4bb31b4bbb520fa0c102e4106e2f94df3dd9b17dc57273d2d29ed",
+      "executable": "bedrock_server.exe",
+      "executable_sha256": "b291c6ad67f821e3fedef46a0b6f11a18c9168de7b4f321c7db8d69ad3680cd0"
+    },
+    "linux": {
+      "url": "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.71.1.zip",
+      "archive_sha256": "dfc2a3ff333d486442b774afac16ea1ef45bdb6f52bdd894add89573fbba2bb6",
+      "executable": "bedrock_server",
+      "executable_sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765"
+    }
+  },
+  "qualification": {
+    "server_files_verified": true,
+    "server_smoke_tested": true,
+    "server_smoke_platform": "windows-x64",
+    "connected_client_tested": false,
+    "audible_playback_verified": false
+  }
+}
